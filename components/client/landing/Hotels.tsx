@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import HotelCard from "../HotelCard"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowRight, Hotel, Sparkles, DollarSign, TrendingUp } from "lucide-react"
+import { getPublishedHotels } from "@/lib/actions/hotel.actions"
 
 const Hotels = () => {
     const [activeCategory, setActiveCategory] = useState("all")
+    const [hotels, setHotels] = useState<any[]>([])
+    const [isLoading, setIsLoading] = useState(true)
 
     const categories = [
         { id: "all", label: "All Hotels", icon: <Hotel className="w-4 h-4" /> },
@@ -16,81 +19,38 @@ const Hotels = () => {
         { id: "budget", label: "Budget Friendly", icon: <DollarSign className="w-4 h-4" /> },
     ]
 
-    // Sample hotel data - in real app, this would come from API/database
-    const hotels = [
-        {
-            id: "grand-hotel-colombo",
-            name: "Grand Luxury Hotel",
-            location: "Colombo, Sri Lanka",
-            image: "/images/hotel1.png",
-            price: 150,
-            rating: 4.8,
-            reviews: 128,
-            amenities: ["wifi", "restaurant", "parking"],
-            description: "Experience luxury and comfort in the heart of Colombo",
-            category: "luxury"
-        },
-        {
-            id: "beach-resort-galle",
-            name: "Paradise Beach Resort",
-            location: "Galle, Sri Lanka",
-            image: "/images/hotel2.png",
-            price: 120,
-            rating: 4.6,
-            reviews: 96,
-            amenities: ["wifi", "restaurant", "parking"],
-            description: "Stunning beachfront property with ocean views",
-            category: "popular"
-        },
-        {
-            id: "budget-inn-kandy",
-            name: "Comfort Inn Kandy",
-            location: "Kandy, Sri Lanka",
-            image: "/images/hotel3.png",
-            price: 65,
-            rating: 4.3,
-            reviews: 74,
-            amenities: ["wifi", "parking"],
-            description: "Affordable comfort in the cultural capital",
-            category: "budget"
-        },
-        {
-            id: "mountain-view-nuwara",
-            name: "Mountain View Hotel",
-            location: "Nuwara Eliya, Sri Lanka",
-            image: "/images/hotel4.png",
-            price: 95,
-            rating: 4.5,
-            reviews: 112,
-            amenities: ["wifi", "restaurant"],
-            description: "Breathtaking mountain views and tea plantation tours",
-            category: "popular"
-        },
-        {
-            id: "royal-palace-colombo",
-            name: "Royal Palace Hotel",
-            location: "Colombo, Sri Lanka",
-            image: "/images/hotel5.png",
-            price: 200,
-            rating: 4.9,
-            reviews: 156,
-            amenities: ["wifi", "restaurant", "parking"],
-            description: "Five-star luxury with world-class amenities",
-            category: "luxury"
-        },
-        {
-            id: "city-express-negombo",
-            name: "City Express Hotel",
-            location: "Negombo, Sri Lanka",
-            image: "/images/hotel6.png",
-            price: 55,
-            rating: 4.2,
-            reviews: 88,
-            amenities: ["wifi"],
-            description: "Quick access to airport and beach",
-            category: "budget"
+    // Fetch published hotels on component mount
+    useEffect(() => {
+        const fetchHotels = async () => {
+            try {
+                setIsLoading(true)
+                const publishedHotels = await getPublishedHotels()
+                
+                // Map database hotel data to HotelCard format
+                const mappedHotels = publishedHotels.map((hotel: any) => ({
+                    id: hotel.slug || hotel._id,
+                    name: hotel.name,
+                    location: hotel.location || `${hotel.city}, ${hotel.country}`,
+                    image: hotel.images && hotel.images.length > 0 ? hotel.images[0] : "/images/hotel1.png",
+                    price: hotel.price || 0,
+                    rating: hotel.rating || 0,
+                    reviews: hotel.reviewsCount || 0,
+                    amenities: hotel.amenities || [],
+                    description: hotel.description || "",
+                    category: hotel.category?.toLowerCase() || "all"
+                }))
+                
+                setHotels(mappedHotels)
+            } catch (error) {
+                console.error('Error fetching hotels:', error)
+                setHotels([])
+            } finally {
+                setIsLoading(false)
+            }
         }
-    ]
+
+        fetchHotels()
+    }, [])
 
     // Filter hotels based on active category
     const filteredHotels = activeCategory === "all" 
@@ -139,46 +99,65 @@ const Hotels = () => {
                     ))}
                 </div>
 
+                {/* Loading State */}
+                {isLoading && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-12">
+                        {[...Array(6)].map((_, i) => (
+                            <div key={i} className="animate-pulse">
+                                <div className="bg-gray-200 rounded-xl h-56 mb-4"></div>
+                                <div className="bg-gray-200 rounded h-4 w-3/4 mb-2"></div>
+                                <div className="bg-gray-200 rounded h-4 w-1/2"></div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
                 {/* Hotels Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-12">
-                    {filteredHotels.map((hotel) => (
-                        <HotelCard 
-                            key={hotel.id}
-                            {...hotel}
-                        />
-                    ))}
-                </div>
+                {!isLoading && filteredHotels.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-12">
+                        {filteredHotels.map((hotel) => (
+                            <HotelCard 
+                                key={hotel.id}
+                                {...hotel}
+                            />
+                        ))}
+                    </div>
+                )}
 
                 {/* Empty State */}
-                {filteredHotels.length === 0 && (
+                {!isLoading && filteredHotels.length === 0 && (
                     <div className="text-center py-12">
                         <Hotel className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                         <h3 className="text-xl font-semibold text-gray-900 mb-2">
                             No hotels found
                         </h3>
                         <p className="text-gray-600">
-                            Try selecting a different category
+                            {activeCategory === "all" 
+                                ? "No published hotels available at the moment."
+                                : "Try selecting a different category"}
                         </p>
                     </div>
                 )}
 
                 {/* View All Button */}
-                <div className="text-center mt-12">
-                    <Button 
-                        size="lg" 
-                        variant="outline"
-                        className="group"
-                        asChild
-                    >
-                        <Link href="/hotels">
-                            View All Hotels
-                            <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                    </Button>
-                    <p className="text-sm text-gray-500 mt-4">
-                        Showing {filteredHotels.length} of {hotels.length} hotels
-                    </p>
-                </div>
+                {!isLoading && (
+                    <div className="text-center mt-12">
+                        <Button 
+                            size="lg" 
+                            variant="outline"
+                            className="group"
+                            asChild
+                        >
+                            <Link href="/hotels">
+                                View All Hotels
+                                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                            </Link>
+                        </Button>
+                        <p className="text-sm text-gray-500 mt-4">
+                            Showing {filteredHotels.length} of {hotels.length} hotels
+                        </p>
+                    </div>
+                )}
             </div>
         </section>
     )

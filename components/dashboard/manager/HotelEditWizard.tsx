@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, Building2, MapPin, Clock, Globe, Image as ImageIcon, CheckCircle } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { ChevronLeft, ChevronRight, Building2, MapPin, Clock, Globe, Image as ImageIcon, CheckCircle, Upload, X, Loader2, Star, Pin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -42,6 +42,8 @@ export default function HotelEditWizard({ hotel }: HotelEditWizardProps) {
   })
   const [newPolicy, setNewPolicy] = useState('')
   const [newLanguage, setNewLanguage] = useState('')
+  const [isUploadingImages, setIsUploadingImages] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
@@ -82,6 +84,112 @@ export default function HotelEditWizard({ hotel }: HotelEditWizardProps) {
       ...prev,
       languages: prev.languages.filter((l: string) => l !== lang)
     }))
+  }
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files
+    if (!files || files.length === 0) return
+
+    // Check total images won't exceed 10
+    const currentImageCount = formData.images.length
+    if (currentImageCount + files.length > 10) {
+      toast.error(`Maximum 10 images allowed. You currently have ${currentImageCount} images.`)
+      return
+    }
+
+    // Validate file types and sizes
+    const invalidFiles = Array.from(files).filter(file => {
+      const isValidType = file.type.startsWith('image/')
+      const isValidSize = file.size <= 10 * 1024 * 1024 // 10MB
+      return !isValidType || !isValidSize
+    })
+
+    if (invalidFiles.length > 0) {
+      toast.error('All images must be valid image files under 10MB')
+      return
+    }
+
+    setIsUploadingImages(true)
+    try {
+      const uploadFormData = new FormData()
+      Array.from(files).forEach(file => {
+        uploadFormData.append('images', file)
+      })
+
+      const response = await fetch('/api/hotels/upload', {
+        method: 'POST',
+        body: uploadFormData,
+      })
+
+      let data
+      try {
+        data = await response.json()
+      } catch (parseError) {
+        console.error('Failed to parse response:', parseError)
+        throw new Error('Invalid response from server')
+      }
+
+      if (!response.ok) {
+        console.error('Upload failed:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: data?.error,
+          details: data?.details
+        })
+        throw new Error(data?.error || `Upload failed with status ${response.status}`)
+      }
+
+      if (!data.images || !Array.isArray(data.images) || data.images.length === 0) {
+        console.error('Invalid response data:', data)
+        throw new Error('No images were returned from the server')
+      }
+
+      // Add uploaded images to form data
+      setFormData(prev => ({
+        ...prev,
+        images: [...prev.images, ...data.images]
+      }))
+
+      toast.success(`Successfully uploaded ${data.images.length} image(s)`)
+      
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error)
+      console.error('Error details:', {
+        message: error?.message,
+        stack: error?.stack,
+        name: error?.name
+      })
+      toast.error(error.message || 'Failed to upload images. Please check the console for details.')
+    } finally {
+      setIsUploadingImages(false)
+    }
+  }
+
+  const removeImage = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      images: prev.images.filter((_: string, i: number) => i !== index)
+    }))
+    toast.success('Image removed')
+  }
+
+  const setPrimaryImage = (index: number) => {
+    if (index === 0) return // Already primary
+    
+    setFormData(prev => {
+      const newImages = [...prev.images]
+      const [selectedImage] = newImages.splice(index, 1)
+      newImages.unshift(selectedImage) // Move to first position
+      return {
+        ...prev,
+        images: newImages
+      }
+    })
+    toast.success('Primary image updated')
   }
 
   const handleSave = async () => {
@@ -378,15 +486,149 @@ export default function HotelEditWizard({ hotel }: HotelEditWizardProps) {
         {/* Step 5: Images */}
         {currentStep === 5 && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-gray-900">Hotel Images</h2>
-            <p className="text-gray-600">Images are managed during registration. You can add more images later.</p>
-            <div className="grid grid-cols-3 gap-4">
-              {formData.images.map((image: string, index: number) => (
-                <div key={index} className="relative aspect-video rounded-lg overflow-hidden border border-gray-200">
-                  <Image src={image} alt={`Image ${index + 1}`} fill className="object-cover" />
-                </div>
-              ))}
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">Hotel Images</h2>
+              <p className="text-gray-600 text-sm">
+                Upload multiple hotel images at once (max 10 images, 10MB per image). You can select which image should be the primary image.
+              </p>
             </div>
+
+            {/* Upload Button */}
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageUpload}
+                className="hidden"
+                disabled={isUploadingImages || formData.images.length >= 10}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingImages || formData.images.length >= 10}
+                className="w-full sm:w-auto"
+              >
+                {isUploadingImages ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Images
+                  </>
+                )}
+              </Button>
+              {formData.images.length >= 10 && (
+                <p className="text-sm text-amber-600 mt-2">Maximum 10 images reached. Remove an image to add more.</p>
+              )}
+            </div>
+
+            {/* Images Grid */}
+            {formData.images.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {formData.images.map((image: string, index: number) => {
+                  const isPrimary = index === 0
+                  return (
+                    <div 
+                      key={index} 
+                      className={`relative aspect-video rounded-lg overflow-hidden border-2 group transition-all ${
+                        isPrimary 
+                          ? 'border-primary shadow-lg shadow-primary/20 ring-2 ring-primary/30' 
+                          : 'border-gray-200 hover:border-primary/50'
+                      }`}
+                    >
+                      <Image 
+                        src={image} 
+                        alt={`Hotel image ${index + 1}`} 
+                        fill 
+                        className="object-cover" 
+                      />
+                      
+                      {/* Primary Image Overlay Effect */}
+                      {isPrimary && (
+                        <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
+                      )}
+                      
+                      {/* Overlay with actions */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                        {/* Set as Primary Button */}
+                        {!isPrimary && (
+                          <button
+                            type="button"
+                            onClick={() => setPrimaryImage(index)}
+                            className="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-primary/90 flex items-center gap-1.5 transition-colors shadow-lg"
+                            title="Set as primary image"
+                          >
+                            <Star className="w-4 h-4" />
+                            Set Primary
+                          </button>
+                        )}
+                        
+                        {/* Remove Button */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (isPrimary && formData.images.length === 1) {
+                              toast.error('Cannot remove the only image. Please add another image first.')
+                              return
+                            }
+                            removeImage(index)
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors shadow-lg ${
+                            isPrimary && formData.images.length === 1
+                              ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                              : 'bg-red-500 text-white hover:bg-red-600'
+                          }`}
+                          title={isPrimary && formData.images.length === 1 ? 'Cannot remove the only image' : 'Remove image'}
+                          disabled={isPrimary && formData.images.length === 1}
+                        >
+                          <X className="w-4 h-4" />
+                          Remove
+                        </button>
+                      </div>
+                      
+                      {/* Primary Image Badge - Pinned */}
+                      {isPrimary && (
+                        <div className="absolute top-2 left-2 bg-primary text-white text-xs px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 shadow-lg z-10">
+                          <Pin className="w-3.5 h-3.5 fill-white" />
+                          <span>Pinned Primary</span>
+                        </div>
+                      )}
+                      
+                      {/* Image Number Badge */}
+                      <div className={`absolute bottom-2 right-2 text-white text-xs px-2 py-1 rounded ${
+                        isPrimary ? 'bg-primary/90' : 'bg-black/60'
+                      }`}>
+                        {index + 1} / {formData.images.length}
+                      </div>
+                      
+                      {/* Primary Indicator Corner */}
+                      {isPrimary && (
+                        <div className="absolute top-0 right-0 w-0 h-0 border-l-[20px] border-l-transparent border-t-[20px] border-t-primary" />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
+                <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600 mb-2">No images uploaded yet</p>
+                <p className="text-sm text-gray-500">Upload images to showcase your hotel</p>
+              </div>
+            )}
+
+            {/* Image Count */}
+            {formData.images.length > 0 && (
+              <p className="text-sm text-gray-500">
+                {formData.images.length} of 10 images uploaded
+              </p>
+            )}
           </div>
         )}
 
