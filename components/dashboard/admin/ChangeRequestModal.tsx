@@ -256,12 +256,12 @@ export default function ChangeRequestModal({
             <div>
               <p className="text-xs text-gray-500 mb-1">New ({changes.images.length}):</p>
               <div className="bg-blue-50 p-2 rounded text-sm border border-blue-200">
-                <div className="grid grid-cols-2 gap-1">
-                  {changes.images.slice(0, 4).map((img: string, i: number) => (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                  {changes.images.map((img: string, i: number) => (
                     <div key={i} className="relative aspect-square rounded overflow-hidden border border-blue-200">
                       <Image 
                         src={img} 
-                        alt={`New ${i}`} 
+                        alt={`New ${i + 1}`} 
                         fill 
                         className="object-cover"
                         onError={(e) => {
@@ -270,11 +270,6 @@ export default function ChangeRequestModal({
                       />
                     </div>
                   ))}
-                  {changes.images.length > 4 && (
-                    <div className="flex items-center justify-center text-xs text-gray-500">
-                      +{changes.images.length - 4} more
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -539,12 +534,12 @@ export default function ChangeRequestModal({
                   if (imageUrls.length === 0) return <span className="text-gray-400">None</span>
                   
                   return (
-                    <div className="grid grid-cols-2 gap-1 mt-1">
-                      {imageUrls.slice(0, 4).map((img: string, i: number) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mt-1">
+                      {imageUrls.map((img: string, i: number) => (
                         <div key={i} className="relative aspect-square rounded overflow-hidden border border-gray-200">
                           <Image 
                             src={img} 
-                            alt={`${key} ${i}`} 
+                            alt={`${key} ${i + 1}`} 
                             fill 
                             className="object-cover"
                             onError={(e) => {
@@ -553,11 +548,6 @@ export default function ChangeRequestModal({
                           />
                         </div>
                       ))}
-                      {imageUrls.length > 4 && (
-                        <div className="flex items-center justify-center text-xs text-gray-500">
-                          +{imageUrls.length - 4} more
-                        </div>
-                      )}
                     </div>
                   )
                 }

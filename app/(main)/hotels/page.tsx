@@ -7,158 +7,11 @@ import HotelSkeleton from "@/components/client/hotels/HotelSkeleton"
 import EmptyState from "@/components/client/hotels/EmptyState"
 import MobileFilterDrawer from "@/components/client/hotels/MobileFilterDrawer"
 import { Hotel, MapPin, Search } from "lucide-react"
-
-// Sample hotel data - Replace with API call
-const sampleHotels = [
-  {
-    id: "1",
-    name: "Grand Colombo Hotel",
-    location: "Colombo, Sri Lanka",
-    image: "/images/hotel1.png",
-    price: 150,
-    rating: 4.8,
-    reviews: 324,
-    amenities: ["wifi", "restaurant", "parking", "pool", "gym"],
-    description: "Luxurious 5-star hotel in the heart of Colombo with stunning city views",
-    category: "Luxury"
-  },
-  {
-    id: "2",
-    name: "Galle Fort Heritage Hotel",
-    location: "Galle, Sri Lanka",
-    image: "/images/hotel2.png",
-    price: 120,
-    rating: 4.6,
-    reviews: 189,
-    amenities: ["wifi", "restaurant", "spa", "bar"],
-    description: "Historic boutique hotel within the UNESCO World Heritage Galle Fort",
-    category: "Heritage"
-  },
-  {
-    id: "3",
-    name: "Ella Mountain Resort",
-    location: "Ella, Sri Lanka",
-    image: "/images/hotel3.png",
-    price: 90,
-    rating: 4.7,
-    reviews: 256,
-    amenities: ["wifi", "restaurant", "parking", "ac"],
-    description: "Scenic mountain resort with breathtaking views of Ella's tea plantations",
-    category: "Resort"
-  },
-  {
-    id: "4",
-    name: "Kandy Lake View Hotel",
-    location: "Kandy, Sri Lanka",
-    image: "/images/hotel4.png",
-    price: 110,
-    rating: 4.5,
-    reviews: 198,
-    amenities: ["wifi", "restaurant", "parking", "pool"],
-    description: "Elegant hotel overlooking the serene Kandy Lake and Temple of the Tooth",
-    category: "Heritage"
-  },
-  {
-    id: "5",
-    name: "Nuwara Eliya Grand Hotel",
-    location: "Nuwara Eliya, Sri Lanka",
-    image: "/images/hotel5.png",
-    price: 130,
-    rating: 4.4,
-    reviews: 167,
-    amenities: ["wifi", "restaurant", "bar", "gym", "spa"],
-    description: "Colonial-era grand hotel in the cool highlands of Nuwara Eliya",
-    category: "Luxury"
-  },
-  {
-    id: "6",
-    name: "Mirissa Beach Resort",
-    location: "Mirissa, Sri Lanka",
-    image: "/images/hotel6.png",
-    price: 100,
-    rating: 4.9,
-    reviews: 412,
-    amenities: ["wifi", "restaurant", "parking", "pool", "bar"],
-    description: "Beachfront paradise with direct access to Mirissa's golden sands",
-    category: "Beach"
-  },
-  {
-    id: "7",
-    name: "Sigiriya Rock View Hotel",
-    location: "Sigiriya, Sri Lanka",
-    image: "/images/hotel1.png",
-    price: 140,
-    rating: 4.7,
-    reviews: 289,
-    amenities: ["wifi", "restaurant", "parking", "pool", "spa"],
-    description: "Luxury hotel with spectacular views of the iconic Sigiriya Rock Fortress",
-    category: "Resort"
-  },
-  {
-    id: "8",
-    name: "Anuradhapura Heritage Inn",
-    location: "Anuradhapura, Sri Lanka",
-    image: "/images/hotel2.png",
-    price: 80,
-    rating: 4.3,
-    reviews: 145,
-    amenities: ["wifi", "restaurant", "parking", "ac"],
-    description: "Comfortable accommodation near ancient Buddhist temples and ruins",
-    category: "Budget"
-  },
-  {
-    id: "9",
-    name: "Bentota Beach Hotel",
-    location: "Bentota, Sri Lanka",
-    image: "/images/hotel3.png",
-    price: 160,
-    rating: 4.8,
-    reviews: 367,
-    amenities: ["wifi", "restaurant", "parking", "pool", "gym", "spa", "bar"],
-    description: "Premium beach resort with water sports and spa facilities",
-    category: "Beach"
-  },
-  {
-    id: "10",
-    name: "Polonnaruwa Palace Hotel",
-    location: "Polonnaruwa, Sri Lanka",
-    image: "/images/hotel4.png",
-    price: 95,
-    rating: 4.4,
-    reviews: 178,
-    amenities: ["wifi", "restaurant", "parking", "pool"],
-    description: "Modern hotel near the ancient city of Polonnaruwa",
-    category: "Budget"
-  },
-  {
-    id: "11",
-    name: "Yala Safari Lodge",
-    location: "Yala, Sri Lanka",
-    image: "/images/hotel5.png",
-    price: 180,
-    rating: 4.9,
-    reviews: 423,
-    amenities: ["wifi", "restaurant", "parking", "pool", "bar"],
-    description: "Exclusive safari lodge on the edge of Yala National Park",
-    category: "Resort"
-  },
-  {
-    id: "12",
-    name: "Negombo Beach Villa",
-    location: "Negombo, Sri Lanka",
-    image: "/images/hotel6.png",
-    price: 75,
-    rating: 4.2,
-    reviews: 134,
-    amenities: ["wifi", "restaurant", "parking", "ac"],
-    description: "Cozy beachside villa perfect for short stays near the airport",
-    category: "Budget"
-  }
-]
+import { getPublishedHotels } from "@/lib/actions/hotel.actions"
 
 const HotelsPage = () => {
-  const [hotels, setHotels] = useState(sampleHotels)
-  const [filteredHotels, setFilteredHotels] = useState(sampleHotels)
+  const [hotels, setHotels] = useState<any[]>([])
+  const [filteredHotels, setFilteredHotels] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [filters, setFilters] = useState<FilterState>({
     search: "",
@@ -169,64 +22,108 @@ const HotelsPage = () => {
     sortBy: "recommended"
   })
 
-  // Simulate loading
+  // Fetch published hotels on component mount
   useEffect(() => {
-    setTimeout(() => setIsLoading(false), 1000)
+    const fetchHotels = async () => {
+      try {
+        setIsLoading(true)
+        const publishedHotels = await getPublishedHotels()
+        
+        // Map database hotel data to HotelCard format
+        const mappedHotels = publishedHotels.map((hotel: any) => ({
+          id: hotel.slug || hotel._id,
+          name: hotel.name,
+          location: hotel.location || `${hotel.city}, ${hotel.country}`,
+          image: hotel.images && hotel.images.length > 0 ? hotel.images[0] : "/images/hotel1.png",
+          price: hotel.price || 0,
+          rating: hotel.rating || 0,
+          reviews: hotel.reviewsCount || 0,
+          amenities: hotel.amenities || [],
+          description: hotel.description || "",
+          category: hotel.category?.toLowerCase() || "all"
+        }))
+        
+        setHotels(mappedHotels)
+        setFilteredHotels(mappedHotels)
+      } catch (error) {
+        console.error('Error fetching hotels:', error)
+        setHotels([])
+        setFilteredHotels([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchHotels()
   }, [])
 
   // Apply filters
   useEffect(() => {
+    if (hotels.length === 0) {
+      setFilteredHotels([])
+      return
+    }
+
     let result = [...hotels]
 
     // Search filter
     if (filters.search) {
+      const searchLower = filters.search.toLowerCase()
       result = result.filter(hotel =>
-        hotel.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        hotel.description.toLowerCase().includes(filters.search.toLowerCase())
+        hotel.name?.toLowerCase().includes(searchLower) ||
+        hotel.description?.toLowerCase().includes(searchLower) ||
+        hotel.location?.toLowerCase().includes(searchLower)
       )
     }
 
     // Location filter
     if (filters.location) {
+      const locationLower = filters.location.toLowerCase()
       result = result.filter(hotel =>
-        hotel.location.toLowerCase().includes(filters.location.toLowerCase())
+        hotel.location?.toLowerCase().includes(locationLower)
       )
     }
 
     // Price range filter
-    result = result.filter(hotel =>
-      hotel.price >= filters.priceRange[0] && hotel.price <= filters.priceRange[1]
-    )
+    result = result.filter(hotel => {
+      const price = hotel.price || 0
+      return price >= filters.priceRange[0] && price <= filters.priceRange[1]
+    })
 
     // Rating filter
     if (filters.rating > 0) {
-      result = result.filter(hotel => hotel.rating >= filters.rating)
+      result = result.filter(hotel => (hotel.rating || 0) >= filters.rating)
     }
 
     // Amenities filter
     if (filters.amenities.length > 0) {
-      result = result.filter(hotel =>
-        filters.amenities.every(amenity => hotel.amenities.includes(amenity))
-      )
+      result = result.filter(hotel => {
+        const hotelAmenities = hotel.amenities || []
+        return filters.amenities.every(amenity => hotelAmenities.includes(amenity))
+      })
     }
 
     // Sorting
     switch (filters.sortBy) {
       case "price-low":
-        result.sort((a, b) => a.price - b.price)
+        result.sort((a, b) => (a.price || 0) - (b.price || 0))
         break
       case "price-high":
-        result.sort((a, b) => b.price - a.price)
+        result.sort((a, b) => (b.price || 0) - (a.price || 0))
         break
       case "rating":
-        result.sort((a, b) => b.rating - a.rating)
+        result.sort((a, b) => (b.rating || 0) - (a.rating || 0))
         break
       case "newest":
-        // Keep original order for recommended/newest
+        // Keep original order for newest
         break
       default:
         // Recommended - sort by rating and reviews
-        result.sort((a, b) => (b.rating * b.reviews) - (a.rating * a.reviews))
+        result.sort((a, b) => {
+          const scoreA = (a.rating || 0) * (a.reviews || 0)
+          const scoreB = (b.rating || 0) * (b.reviews || 0)
+          return scoreB - scoreA
+        })
     }
 
     setFilteredHotels(result)

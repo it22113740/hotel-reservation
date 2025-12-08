@@ -250,3 +250,32 @@ export async function deleteRoom(roomId: string) {
   }
 }
 
+/**
+ * Get all published rooms for a hotel by hotelId (public access for published hotels)
+ */
+export async function getPublishedHotelRooms(hotelId: string) {
+  try {
+    await dbConnect()
+
+    // Verify hotel is published
+    const hotel = await Hotel.findOne({
+      _id: hotelId,
+      isPublished: true,
+      status: 'approved'
+    })
+
+    if (!hotel) {
+      return []
+    }
+
+    const rooms = await Room.find({ hotelId })
+      .sort({ price: 1 })
+      .lean()
+
+    return JSON.parse(JSON.stringify(rooms))
+  } catch (error) {
+    console.error('Error fetching published hotel rooms:', error)
+    throw new Error('Failed to fetch rooms')
+  }
+}
+
