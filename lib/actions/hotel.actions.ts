@@ -183,7 +183,34 @@ export async function updateHotelDetails(data: {
       throw new Error('Hotel not found')
     }
 
-    // Add to change request instead of updating directly
+    // Check if only amenities are being updated
+    const onlyAmenitiesUpdate = 
+      data.amenities !== undefined &&
+      data.category === undefined &&
+      data.coordinates === undefined &&
+      data.checkIn === undefined &&
+      data.checkOut === undefined &&
+      data.languages === undefined &&
+      data.policies === undefined &&
+      data.description === undefined &&
+      data.images === undefined
+
+    // If only amenities, update directly without admin approval
+    if (onlyAmenitiesUpdate) {
+      hotel.amenities = data.amenities || []
+      await hotel.save()
+
+      revalidatePath('/dashboard/manager/hotels')
+      revalidatePath('/dashboard/manager/hotels/edit')
+      revalidatePath('/dashboard/manager/hotels/amenities')
+
+      return {
+        success: true,
+        message: 'Amenities updated successfully'
+      }
+    }
+
+    // For other changes, add to change request (requires admin approval)
     const result = await addHotelChangesToRequest(data)
 
     if (!result.success) {
