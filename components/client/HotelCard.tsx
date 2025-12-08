@@ -54,7 +54,7 @@ const HotelCard = ({
                         {/* Price Badge */}
                         <div className="absolute bottom-3 left-3 bg-primary/95 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg shadow-md">
                             <span className="text-xs font-medium">From</span>
-                            <span className="text-lg font-bold ml-1">${price}</span>
+                            <span className="text-lg font-bold ml-1">LKR {price.toLocaleString()}</span>
                             <span className="text-xs">/night</span>
                         </div>
                     </div>

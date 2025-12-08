@@ -780,6 +780,31 @@ export async function getPublishedHotels(filters?: {
 }
 
 /**
+ * Get a single published hotel by ID (for client-side)
+ */
+export async function getHotelById(hotelId: string) {
+  try {
+    await dbConnect()
+
+    const hotel = await Hotel.findOne({
+      _id: hotelId,
+      isPublished: true,
+      status: 'approved'
+    }).lean()
+
+    if (!hotel) {
+      return null
+    }
+
+    const hotelData = JSON.parse(JSON.stringify(hotel))
+    return ensurePublishFields(hotelData)
+  } catch (error) {
+    console.error('Error fetching hotel by ID:', error)
+    throw new Error('Failed to fetch hotel')
+  }
+}
+
+/**
  * Get a single published hotel by slug (for client-side detail page)
  */
 export async function getHotelBySlug(slug: string) {

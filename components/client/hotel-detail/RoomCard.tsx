@@ -85,7 +85,7 @@ const RoomCard = ({ room, onBook }: RoomCardProps) => {
             <div className="flex items-center justify-between pt-4 border-t border-gray-200 mt-4">
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-gray-900">${room.price}</span>
+                  <span className="text-2xl font-bold text-gray-900">LKR {room.price.toLocaleString()}</span>
                   <span className="text-gray-600">/ night</span>
                 </div>
                 <p className="text-sm text-gray-600">Includes taxes & fees</p>

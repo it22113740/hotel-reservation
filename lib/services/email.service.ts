@@ -794,3 +794,456 @@ export async function sendChangeRequestRejectionEmail({
     return { success: false, message: 'Failed to send rejection email' }
   }
 }
+
+// ========== BOOKING EMAILS ==========
+
+export async function sendBookingCreatedEmail({
+  to,
+  guestName,
+  bookingReference,
+  hotelName,
+  checkIn,
+  checkOut,
+  totalAmount,
+  dashboardUrl
+}: {
+  to: string
+  guestName: string
+  bookingReference: string
+  hotelName: string
+  checkIn: string
+  checkOut: string
+  totalAmount: number
+  dashboardUrl: string
+}) {
+  try {
+    const sendSmtpEmail = new brevo.SendSmtpEmail()
+
+    sendSmtpEmail.sender = {
+      name: 'LankaStay',
+      email: 'siritharsanthosh@gmail.com'
+    }
+
+    sendSmtpEmail.to = [{ email: to, name: guestName }]
+
+    sendSmtpEmail.subject = `✅ Booking Confirmation: ${bookingReference}`
+
+    sendSmtpEmail.htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+          .info-box { background: white; border-left: 4px solid #667eea; padding: 15px; margin: 20px 0; }
+          .booking-details { background: white; border: 2px solid #667eea; border-radius: 8px; padding: 20px; margin: 20px 0; }
+          .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+          .detail-label { font-weight: bold; color: #667eea; }
+          .button { display: inline-block; background: #667eea; color: white; padding: 14px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; font-weight: bold; }
+          .footer { text-align: center; color: #777; font-size: 12px; margin-top: 30px; }
+          .pending-notice { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>✅ Booking Received</h1>
+            <p>Your booking is pending confirmation</p>
+          </div>
+          
+          <div class="content">
+            <h2>Hello ${escapeHtml(guestName)},</h2>
+            
+            <p>Thank you for your booking! We have received your reservation request for <strong>"${escapeHtml(hotelName)}"</strong>.</p>
+            
+            <div class="pending-notice">
+              <strong>⏳ Pending Confirmation:</strong> Your booking is currently pending confirmation from the hotel manager. You will receive another email once it's confirmed.
+            </div>
+            
+            <div class="booking-details">
+              <h3>Booking Details</h3>
+              <div class="detail-row">
+                <span class="detail-label">Booking Reference:</span>
+                <span><strong>${escapeHtml(bookingReference)}</strong></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Hotel:</span>
+                <span>${escapeHtml(hotelName)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-in:</span>
+                <span>${new Date(checkIn).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-out:</span>
+                <span>${new Date(checkOut).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Total Amount:</span>
+                <span><strong>LKR ${totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+              </div>
+            </div>
+            
+            <p><strong>Note:</strong> Payment will be made physically at the hotel upon check-in.</p>
+            
+            <center>
+              <a href="${dashboardUrl}" class="button">View Booking Details →</a>
+            </center>
+            
+            <p>Best regards,<br>The LankaStay Team</p>
+            
+            <div class="footer">
+              <p>© 2024 LankaStay. All rights reserved.</p>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+
+    const result = await apiInstance.sendTransacEmail(sendSmtpEmail)
+    return { success: true, messageId: result.body?.messageId }
+  } catch {
+    return { success: false, message: 'Failed to send booking confirmation email' }
+  }
+}
+
+export async function sendBookingConfirmationEmail({
+  to,
+  guestName,
+  bookingReference,
+  hotelName,
+  checkIn,
+  checkOut,
+  totalAmount,
+  dashboardUrl
+}: {
+  to: string
+  guestName: string
+  bookingReference: string
+  hotelName: string
+  checkIn: string
+  checkOut: string
+  totalAmount: number
+  dashboardUrl: string
+}) {
+  try {
+    const sendSmtpEmail = new brevo.SendSmtpEmail()
+
+    sendSmtpEmail.sender = {
+      name: 'LankaStay',
+      email: 'siritharsanthosh@gmail.com'
+    }
+
+    sendSmtpEmail.to = [{ email: to, name: guestName }]
+
+    sendSmtpEmail.subject = `🎉 Booking Confirmed: ${bookingReference}`
+
+    sendSmtpEmail.htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #44ff9a 0%, #44b0ff 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+          .success-box { background: white; border: 2px solid #44ff9a; border-radius: 8px; padding: 20px; margin: 20px 0; }
+          .booking-details { background: white; border: 2px solid #44ff9a; border-radius: 8px; padding: 20px; margin: 20px 0; }
+          .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+          .detail-label { font-weight: bold; color: #44b0ff; }
+          .button { display: inline-block; background: #667eea; color: white; padding: 14px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; font-weight: bold; }
+          .footer { text-align: center; color: #777; font-size: 12px; margin-top: 30px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>🎉 Booking Confirmed!</h1>
+            <p>Your reservation is confirmed</p>
+          </div>
+          
+          <div class="content">
+            <h2>Hello ${escapeHtml(guestName)},</h2>
+            
+            <p>Great news! Your booking for <strong>"${escapeHtml(hotelName)}"</strong> has been confirmed by the hotel manager.</p>
+            
+            <div class="success-box">
+              <h3>✅ What's Next?</h3>
+              <ul>
+                <li>Your room is reserved and ready for your stay</li>
+                <li>Payment will be made physically at the hotel upon check-in</li>
+                <li>Please arrive on time for check-in</li>
+              </ul>
+            </div>
+            
+            <div class="booking-details">
+              <h3>Booking Details</h3>
+              <div class="detail-row">
+                <span class="detail-label">Booking Reference:</span>
+                <span><strong>${escapeHtml(bookingReference)}</strong></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Hotel:</span>
+                <span>${escapeHtml(hotelName)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-in:</span>
+                <span>${new Date(checkIn).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-out:</span>
+                <span>${new Date(checkOut).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Total Amount:</span>
+                <span><strong>LKR ${totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+              </div>
+            </div>
+            
+            <center>
+              <a href="${dashboardUrl}" class="button">View Booking Details →</a>
+            </center>
+            
+            <p>We look forward to hosting you!</p>
+            
+            <p>Best regards,<br>The LankaStay Team</p>
+            
+            <div class="footer">
+              <p>© 2024 LankaStay. All rights reserved.</p>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+
+    const result = await apiInstance.sendTransacEmail(sendSmtpEmail)
+    return { success: true, messageId: result.body?.messageId }
+  } catch {
+    return { success: false, message: 'Failed to send booking confirmation email' }
+  }
+}
+
+export async function sendBookingRejectionEmail({
+  to,
+  guestName,
+  bookingReference,
+  hotelName,
+  rejectionReason,
+  dashboardUrl
+}: {
+  to: string
+  guestName: string
+  bookingReference: string
+  hotelName: string
+  rejectionReason: string
+  dashboardUrl: string
+}) {
+  try {
+    const sendSmtpEmail = new brevo.SendSmtpEmail()
+
+    sendSmtpEmail.sender = {
+      name: 'LankaStay',
+      email: 'siritharsanthosh@gmail.com'
+    }
+
+    sendSmtpEmail.to = [{ email: to, name: guestName }]
+
+    sendSmtpEmail.subject = `Booking Rejected: ${bookingReference}`
+
+    sendSmtpEmail.htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: #f44336; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+          .rejection-box { background: white; border-left: 4px solid #f44336; padding: 15px; margin: 20px 0; }
+          .booking-details { background: white; border: 2px solid #f44336; border-radius: 8px; padding: 20px; margin: 20px 0; }
+          .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+          .detail-label { font-weight: bold; color: #f44336; }
+          .button { display: inline-block; background: #667eea; color: white; padding: 14px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; font-weight: bold; }
+          .footer { text-align: center; color: #777; font-size: 12px; margin-top: 30px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>Booking Rejected</h1>
+            <p>We're sorry to inform you</p>
+          </div>
+          
+          <div class="content">
+            <h2>Hello ${escapeHtml(guestName)},</h2>
+            
+            <p>We regret to inform you that your booking request for <strong>"${escapeHtml(hotelName)}"</strong> has been rejected by the hotel manager.</p>
+            
+            <div class="rejection-box">
+              <h3>Reason:</h3>
+              <p>${escapeHtml(rejectionReason)}</p>
+            </div>
+            
+            <div class="booking-details">
+              <h3>Booking Details</h3>
+              <div class="detail-row">
+                <span class="detail-label">Booking Reference:</span>
+                <span><strong>${escapeHtml(bookingReference)}</strong></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Hotel:</span>
+                <span>${escapeHtml(hotelName)}</span>
+              </div>
+            </div>
+            
+            <p>We apologize for any inconvenience. Please feel free to browse other available hotels or contact us if you have any questions.</p>
+            
+            <center>
+              <a href="${dashboardUrl}" class="button">View Other Hotels →</a>
+            </center>
+            
+            <p>Best regards,<br>The LankaStay Team</p>
+            
+            <div class="footer">
+              <p>© 2024 LankaStay. All rights reserved.</p>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+
+    const result = await apiInstance.sendTransacEmail(sendSmtpEmail)
+    return { success: true, messageId: result.body?.messageId }
+  } catch {
+    return { success: false, message: 'Failed to send booking rejection email' }
+  }
+}
+
+export async function sendNewBookingNotificationToManager({
+  to,
+  managerName,
+  bookingReference,
+  hotelName,
+  guestName,
+  guestEmail,
+  guestPhone,
+  checkIn,
+  checkOut,
+  totalAmount,
+  dashboardUrl
+}: {
+  to: string
+  managerName: string
+  bookingReference: string
+  hotelName: string
+  guestName: string
+  guestEmail: string
+  guestPhone: string
+  checkIn: string
+  checkOut: string
+  totalAmount: number
+  dashboardUrl: string
+}) {
+  try {
+    const sendSmtpEmail = new brevo.SendSmtpEmail()
+
+    sendSmtpEmail.sender = {
+      name: 'LankaStay',
+      email: 'siritharsanthosh@gmail.com'
+    }
+
+    sendSmtpEmail.to = [{ email: to, name: managerName }]
+
+    sendSmtpEmail.subject = `🔔 New Booking Request: ${bookingReference}`
+
+    sendSmtpEmail.htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+          .info-box { background: white; border-left: 4px solid #667eea; padding: 15px; margin: 20px 0; }
+          .booking-details { background: white; border: 2px solid #667eea; border-radius: 8px; padding: 20px; margin: 20px 0; }
+          .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+          .detail-label { font-weight: bold; color: #667eea; }
+          .button { display: inline-block; background: #667eea; color: white; padding: 14px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; font-weight: bold; }
+          .footer { text-align: center; color: #777; font-size: 12px; margin-top: 30px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>🔔 New Booking Request</h1>
+            <p>Action Required</p>
+          </div>
+          
+          <div class="content">
+            <h2>Hello ${escapeHtml(managerName)},</h2>
+            
+            <p>You have received a new booking request for <strong>"${escapeHtml(hotelName)}"</strong>.</p>
+            
+            <div class="info-box">
+              <p><strong>Please review and confirm or reject this booking request.</strong></p>
+            </div>
+            
+            <div class="booking-details">
+              <h3>Booking Details</h3>
+              <div class="detail-row">
+                <span class="detail-label">Booking Reference:</span>
+                <span><strong>${escapeHtml(bookingReference)}</strong></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Guest Name:</span>
+                <span>${escapeHtml(guestName)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Guest Email:</span>
+                <span>${escapeHtml(guestEmail)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Guest Phone:</span>
+                <span>${escapeHtml(guestPhone)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-in:</span>
+                <span>${new Date(checkIn).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Check-out:</span>
+                <span>${new Date(checkOut).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Total Amount:</span>
+                <span><strong>LKR ${totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+              </div>
+            </div>
+            
+            <center>
+              <a href="${dashboardUrl}" class="button">Review Booking →</a>
+            </center>
+            
+            <p>Best regards,<br>The LankaStay Team</p>
+            
+            <div class="footer">
+              <p>© 2024 LankaStay. All rights reserved.</p>
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `
+
+    const result = await apiInstance.sendTransacEmail(sendSmtpEmail)
+    return { success: true, messageId: result.body?.messageId }
+  } catch {
+    return { success: false, message: 'Failed to send booking notification email' }
+  }
+}
