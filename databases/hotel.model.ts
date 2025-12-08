@@ -23,7 +23,7 @@ interface IHotel {
 
     // Pricing
     price: number                   // Starting price per night (base room)
-    currency?: string               // Default: "USD"
+    currency?: string               // Default: "LKR"
 
     // Ratings & Reviews
     rating: number                  // Average rating (1-5)
@@ -91,7 +91,7 @@ const hotelSchema = new Schema<IHotel>({
 
     // ✅ Auto-generated/Default values
     price: { type: Number, default: 0 },           // Set when rooms added
-    currency: { type: String, default: 'USD' },
+    currency: { type: String, default: 'LKR' },
     rating: { type: Number, default: 0 },
     reviewsCount: { type: Number, default: 0 },
 

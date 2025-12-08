@@ -62,7 +62,7 @@ const BookingWidget = ({ hotelId, price, rating, reviews }: BookingWidgetProps) 
       {/* Price Header */}
       <div className="border-b border-gray-200 pb-4">
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-bold text-gray-900">${price}</span>
+          <span className="text-3xl font-bold text-gray-900">LKR {price.toLocaleString()}</span>
           <span className="text-gray-600">/ night</span>
         </div>
         <div className="flex items-center gap-2 mt-2">
@@ -144,16 +144,16 @@ const BookingWidget = ({ hotelId, price, rating, reviews }: BookingWidgetProps) 
       {checkIn && checkOut && nights > 0 && (
         <div className="border-t border-gray-200 pt-4 space-y-3">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-600">${price} × {nights} {nights === 1 ? 'night' : 'nights'}</span>
-            <span className="font-medium">${subtotal.toFixed(2)}</span>
+            <span className="text-gray-600">LKR {price.toLocaleString()} × {nights} {nights === 1 ? 'night' : 'nights'}</span>
+            <span className="font-medium">LKR {subtotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-gray-600">Service fee</span>
-            <span className="font-medium">${serviceFee.toFixed(2)}</span>
+            <span className="font-medium">LKR {serviceFee.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-base font-bold border-t border-gray-200 pt-3">
             <span>Total</span>
-            <span>${total.toFixed(2)}</span>
+            <span>LKR {total.toLocaleString()}</span>
           </div>
         </div>
       )}

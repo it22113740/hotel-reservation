@@ -39,11 +39,6 @@ const NavBar = () => {
                 </NavbarItem>
                 <SignedIn>
                     <NavbarItem>
-                        <Link href="/booking" className="text-foreground hover:text-primary transition-colors">
-                            My Bookings
-                        </Link>
-                    </NavbarItem>
-                    <NavbarItem>
                         <Link href="/me" className="text-foreground hover:text-primary transition-colors">
                             Profile
                         </Link>
