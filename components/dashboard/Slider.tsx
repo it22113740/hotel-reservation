@@ -15,7 +15,8 @@ import {
   ChevronDown,
   ChevronRight,
   Database,
-  Clock
+  Clock,
+  Plus
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -44,6 +45,7 @@ export default function DashboardSidebar({ userRole }: SidebarProps) {
       submenu: true,
       items: [
         { href: '/dashboard/admin/hotels', icon: Building2, label: 'All Hotels', submenu: false },
+        { href: '/dashboard/admin/hotels/create', icon: Plus, label: 'Create Hotel', submenu: false },
         { href: '/dashboard/admin/hotels/registrations', icon: Building2, label: 'Registrations', submenu: false },
       ]
     },

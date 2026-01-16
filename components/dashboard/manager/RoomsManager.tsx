@@ -527,7 +527,7 @@ export default function RoomsManager({ initialRooms }: RoomsManagerProps) {
 
               {/* Price */}
               <div>
-                <Label htmlFor="price">Price per Night (USD) *</Label>
+                <Label htmlFor="price">Price per Night (LKR) *</Label>
                 <Input
                   id="price"
                   type="number"
@@ -722,7 +722,7 @@ export default function RoomsManager({ initialRooms }: RoomsManagerProps) {
                 <div className="pt-2 border-t border-gray-100">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-2xl font-bold text-primary">${room.price}</span>
+                      <span className="text-2xl font-bold text-primary">LKR {room.price?.toLocaleString() || 0}</span>
                       <span className="text-gray-600 text-sm">/night</span>
                     </div>
                     <div className="flex gap-2">

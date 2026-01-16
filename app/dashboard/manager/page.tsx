@@ -98,7 +98,7 @@ export default async function ManagerPage() {
     },
     {
       title: 'Total Revenue',
-      value: `$${revenue.toLocaleString()}`,
+      value: `LKR ${revenue.toLocaleString()}`,
       icon: DollarSign,
       color: 'purple',
       href: '/dashboard/manager/bookings'
@@ -333,7 +333,7 @@ export default async function ManagerPage() {
                   <div className="flex items-center gap-4 text-sm text-gray-500">
                     <span>Check-in: {new Date(booking.checkIn).toLocaleDateString()}</span>
                     <span>Check-out: {new Date(booking.checkOut).toLocaleDateString()}</span>
-                    <span className="font-medium text-gray-900">${booking.totalPrice?.toLocaleString() || '0'}</span>
+                    <span className="font-medium text-gray-900">LKR {booking.totalPrice?.toLocaleString() || '0'}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

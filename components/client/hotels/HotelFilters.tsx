@@ -148,7 +148,7 @@ const HotelFilters = ({ onFilterChange, onReset, totalResults }: HotelFiltersPro
           <div className="flex items-center justify-between">
             <Label className="text-sm font-medium text-gray-700">Price Range</Label>
             <span className="text-sm font-semibold text-primary">
-              ${filters.priceRange[0]} - ${filters.priceRange[1]}
+              LKR {filters.priceRange[0]} - LKR {filters.priceRange[1]}
             </span>
           </div>
           <Slider
@@ -160,8 +160,8 @@ const HotelFilters = ({ onFilterChange, onReset, totalResults }: HotelFiltersPro
             className="w-full"
           />
           <div className="flex items-center justify-between text-xs text-gray-500">
-            <span>$0</span>
-            <span>$500+</span>
+            <span>LKR 0</span>
+            <span>LKR 500+</span>
           </div>
         </div>
 

@@ -413,7 +413,7 @@ export default function ChangeRequestModal({
                       
                       <div>
                         <p className="font-medium text-gray-700">Price:</p>
-                        <p className="text-gray-900">${roomData.price || 0}/night</p>
+                        <p className="text-gray-900">LKR {roomData.price || 0}/night</p>
                       </div>
                       
                       <div>
@@ -606,7 +606,7 @@ export default function ChangeRequestModal({
                     {currentRoom && (
                       <div className="mt-2 space-y-1">
                         <p><strong>Name:</strong> {currentRoom.name}</p>
-                        <p><strong>Price:</strong> ${currentRoom.price}/night</p>
+                        <p><strong>Price:</strong> LKR {currentRoom.price}/night</p>
                       </div>
                     )}
                   </div>

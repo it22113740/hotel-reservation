@@ -181,7 +181,7 @@ export default function HotelDetailsModal({ hotel, onClose }: HotelDetailsModalP
 
                     <div className="flex items-center gap-3">
                       <DollarSign className="w-5 h-5 text-gray-400" />
-                      <span className="text-gray-700">Starting from ${hotel.price}/night</span>
+                      <span className="text-gray-700">Starting from LKR {hotel.price?.toLocaleString() || 0}/night</span>
                     </div>
 
                     {hotel.checkIn && hotel.checkOut && (
@@ -384,7 +384,7 @@ export default function HotelDetailsModal({ hotel, onClose }: HotelDetailsModalP
                         )}
                         <div className="pt-2 border-t border-gray-100">
                           <div className="flex items-center justify-between">
-                            <span className="text-2xl font-bold text-primary">${room.price}</span>
+                            <span className="text-2xl font-bold text-primary">LKR {room.price?.toLocaleString() || 0}</span>
                             <span className="text-gray-600 text-sm">/night</span>
                           </div>
                         </div>
