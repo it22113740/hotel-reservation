@@ -1,4 +1,3 @@
-import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem } from "@heroui/navbar";
 import { Button } from "../ui/button";
 import Link from "next/link";
 import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
@@ -18,52 +17,42 @@ export const LankaStayLogo = () => {
 
 const NavBar = () => {
     return (
-        <Navbar className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm p-4">
-            <NavbarBrand>
-                <Link href="/" className="flex items-center gap-2">
-                    <LankaStayLogo />
-                    <p className="font-bold text-inherit">LankaStay</p>
-                </Link>
-            </NavbarBrand>
-            
-            <NavbarContent className="hidden sm:flex gap-4" justify="center">
-                <NavbarItem>
+        <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm p-4">
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2">
+                        <LankaStayLogo />
+                        <p className="font-bold text-inherit">LankaStay</p>
+                    </Link>
+                </div>
+                
+                <div className="hidden sm:flex gap-4 items-center">
                     <Link href="/" className="text-foreground hover:text-primary transition-colors">
                         Home
                     </Link>
-                </NavbarItem>
-                <NavbarItem>
                     <Link href="/hotels" className="text-foreground hover:text-primary transition-colors">
                         Hotels
                     </Link>
-                </NavbarItem>
-                <SignedIn>
-                    <NavbarItem>
+                    <SignedIn>
                         <Link href="/me" className="text-foreground hover:text-primary transition-colors">
                             Profile
                         </Link>
-                    </NavbarItem>
-                </SignedIn>
-            </NavbarContent>
-            
-            <NavbarContent justify="end">
-                {/* Show Login & Sign Up when user is NOT logged in */}
-                <SignedOut>
-                    <NavbarItem className="hidden lg:flex">
-                        <Link href="/login" className="text-foreground hover:text-primary transition-colors">
+                    </SignedIn>
+                </div>
+                
+                <div className="flex items-center gap-4">
+                    {/* Show Login & Sign Up when user is NOT logged in */}
+                    <SignedOut>
+                        <Link href="/login" className="hidden lg:block text-foreground hover:text-primary transition-colors">
                             Login
                         </Link>
-                    </NavbarItem>
-                    <NavbarItem>
                         <Button variant="default" asChild>
                             <Link href="/register">Sign Up</Link>
                         </Button>
-                    </NavbarItem>
-                </SignedOut>
-                
-                {/* Show User Button when logged in */}
-                <SignedIn>
-                    <NavbarItem>
+                    </SignedOut>
+                    
+                    {/* Show User Button when logged in */}
+                    <SignedIn>
                         <UserButton 
                             afterSignOutUrl="/"
                             appearance={{
@@ -72,10 +61,10 @@ const NavBar = () => {
                                 }
                             }}
                         />
-                    </NavbarItem>
-                </SignedIn>
-            </NavbarContent>
-        </Navbar>
+                    </SignedIn>
+                </div>
+            </div>
+        </nav>
     )
 }
 

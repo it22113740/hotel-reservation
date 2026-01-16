@@ -3,6 +3,8 @@ import { getRegistrations } from '@/lib/actions/hotel.actions'
 import RegistrationList from './RegistrationList'
 import { HotelRegistration } from '@/types'
 
+export const dynamic = 'force-dynamic'
+
 export default async function RegistrationsPage() {
     // ✅ Direct fetch on server
     //   const registrations = await getRegistrations({ status: 'pending' })

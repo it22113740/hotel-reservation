@@ -4,6 +4,8 @@ import { getAllPendingChangeRequests } from '@/lib/actions/change-request.action
 import Booking from '@/databases/booking.model'
 import dbConnect from '@/lib/db'
 import Link from 'next/link'
+
+export const dynamic = 'force-dynamic'
 import {
   Building2,
   Users,

@@ -3,6 +3,8 @@ import { getManagerHotel } from '@/lib/actions/hotel.actions'
 import { redirect } from 'next/navigation'
 import HotelEditWizard from '../../../../../components/dashboard/manager/HotelEditWizard'
 
+export const dynamic = 'force-dynamic'
+
 export default async function HotelEditPage() {
   const hotel = await getManagerHotel()
 
