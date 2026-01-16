@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,7 @@ interface SelectedRoom {
   available: number
 }
 
-const BookingPage = () => {
+function BookingPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { user, isLoaded: userLoaded } = useUser()
@@ -527,6 +527,23 @@ const BookingPage = () => {
         </form>
       </div>
     </div>
+  )
+}
+
+const BookingPage = () => {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 pt-16 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-gray-600">Loading booking page...</p>
+          </div>
+        </div>
+      </div>
+    }>
+      <BookingPageContent />
+    </Suspense>
   )
 }
 

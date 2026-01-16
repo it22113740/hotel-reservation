@@ -12,7 +12,7 @@ export type { HotelRegistration, HotelStatus, HotelCoordinates, HotelFilters } f
 export type { User, UserRole } from './user.types'
 
 // Room types
-export type { Room } from './room.types'
+export type { IRoom } from './room.types'
 
 // Review types
 export type { Review } from './review.types'

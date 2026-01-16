@@ -16,7 +16,7 @@ const HotelsPage = () => {
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     location: "",
-    priceRange: [0, 500],
+    priceRange: [0, 100000], // Increased max to 100,000 to show all hotels by default
     rating: 0,
     amenities: [],
     sortBy: "recommended"
@@ -27,7 +27,19 @@ const HotelsPage = () => {
     const fetchHotels = async () => {
       try {
         setIsLoading(true)
+        console.log('[HotelsPage] Fetching published hotels...')
+        
         const publishedHotels = await getPublishedHotels()
+        console.log('[HotelsPage] Received hotels:', publishedHotels.length)
+        console.log('[HotelsPage] Sample hotel:', publishedHotels[0])
+        
+        if (!publishedHotels || publishedHotels.length === 0) {
+          console.warn('[HotelsPage] No hotels received from getPublishedHotels')
+          setHotels([])
+          setFilteredHotels([])
+          setIsLoading(false)
+          return
+        }
         
         // Map database hotel data to HotelCard format
         const mappedHotels = publishedHotels.map((hotel: any) => ({
@@ -43,10 +55,18 @@ const HotelsPage = () => {
           category: hotel.category?.toLowerCase() || "all"
         }))
         
+        console.log('[HotelsPage] Mapped hotels:', mappedHotels.length)
+        console.log('[HotelsPage] Sample mapped hotel:', mappedHotels[0])
+        
         setHotels(mappedHotels)
         setFilteredHotels(mappedHotels)
-      } catch (error) {
-        console.error('Error fetching hotels:', error)
+      } catch (error: any) {
+        console.error('[HotelsPage] Error fetching hotels:', error)
+        console.error('[HotelsPage] Error details:', {
+          message: error?.message,
+          stack: error?.stack,
+          name: error?.name
+        })
         setHotels([])
         setFilteredHotels([])
       } finally {
@@ -59,48 +79,68 @@ const HotelsPage = () => {
 
   // Apply filters
   useEffect(() => {
+    console.log('[HotelsPage] Filter effect triggered', { hotelsCount: hotels.length, filters })
+    
     if (hotels.length === 0) {
+      console.log('[HotelsPage] No hotels to filter')
       setFilteredHotels([])
       return
     }
 
     let result = [...hotels]
+    console.log('[HotelsPage] Starting with', result.length, 'hotels')
 
     // Search filter
     if (filters.search) {
       const searchLower = filters.search.toLowerCase()
+      const before = result.length
       result = result.filter(hotel =>
         hotel.name?.toLowerCase().includes(searchLower) ||
         hotel.description?.toLowerCase().includes(searchLower) ||
         hotel.location?.toLowerCase().includes(searchLower)
       )
+      console.log('[HotelsPage] After search filter:', before, '->', result.length)
     }
 
     // Location filter
     if (filters.location) {
       const locationLower = filters.location.toLowerCase()
+      const before = result.length
       result = result.filter(hotel =>
         hotel.location?.toLowerCase().includes(locationLower)
       )
+      console.log('[HotelsPage] After location filter:', before, '->', result.length)
     }
 
     // Price range filter
+    const beforePrice = result.length
     result = result.filter(hotel => {
       const price = hotel.price || 0
-      return price >= filters.priceRange[0] && price <= filters.priceRange[1]
+      // If price is 0, include it (might be a new hotel without rooms yet)
+      if (price === 0) return true
+      const inRange = price >= filters.priceRange[0] && price <= filters.priceRange[1]
+      if (!inRange) {
+        console.log('[HotelsPage] Hotel filtered out by price:', hotel.name, 'price:', price, 'range:', filters.priceRange)
+      }
+      return inRange
     })
+    console.log('[HotelsPage] After price filter:', beforePrice, '->', result.length, 'priceRange:', filters.priceRange)
 
     // Rating filter
     if (filters.rating > 0) {
+      const before = result.length
       result = result.filter(hotel => (hotel.rating || 0) >= filters.rating)
+      console.log('[HotelsPage] After rating filter:', before, '->', result.length)
     }
 
     // Amenities filter
     if (filters.amenities.length > 0) {
+      const before = result.length
       result = result.filter(hotel => {
         const hotelAmenities = hotel.amenities || []
         return filters.amenities.every(amenity => hotelAmenities.includes(amenity))
       })
+      console.log('[HotelsPage] After amenities filter:', before, '->', result.length)
     }
 
     // Sorting
@@ -126,6 +166,10 @@ const HotelsPage = () => {
         })
     }
 
+    console.log('[HotelsPage] Final filtered hotels:', result.length)
+    if (result.length > 0) {
+      console.log('[HotelsPage] Sample filtered hotel:', result[0])
+    }
     setFilteredHotels(result)
   }, [filters, hotels])
 
@@ -137,7 +181,7 @@ const HotelsPage = () => {
     setFilters({
       search: "",
       location: "",
-      priceRange: [0, 500],
+      priceRange: [0, 100000], // Increased max to 100,000
       rating: 0,
       amenities: [],
       sortBy: "recommended"
@@ -219,17 +263,47 @@ const HotelsPage = () => {
               </div>
             )}
 
+            {/* Debug Info */}
+            {/* {process.env.NODE_ENV === 'development' && (
+              <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
+                <p><strong>Debug Info:</strong></p>
+                <p>isLoading: {isLoading ? 'true' : 'false'}</p>
+                <p>hotels.length: {hotels.length}</p>
+                <p>filteredHotels.length: {filteredHotels.length}</p>
+                {filteredHotels.length > 0 && (
+                  <p>First hotel: {JSON.stringify(filteredHotels[0], null, 2)}</p>
+                )}
+              </div>
+            )} */}
+
             {/* Hotels Grid */}
             {!isLoading && filteredHotels.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredHotels.map((hotel) => (
-                  <HotelCard key={hotel.id} {...hotel} />
-                ))}
+                {filteredHotels.map((hotel) => {
+                  console.log('[HotelsPage] Rendering hotel:', hotel.id, hotel.name)
+                  return <HotelCard key={hotel.id} {...hotel} />
+                })}
               </div>
             )}
 
             {/* Empty State */}
-            {!isLoading && filteredHotels.length === 0 && (
+            {!isLoading && filteredHotels.length === 0 && hotels.length > 0 && (
+              <div className="p-6 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-yellow-800 font-semibold">Hotels filtered out</p>
+                <p className="text-yellow-700 text-sm mt-2">
+                  {hotels.length} hotel(s) found but filtered out by current filters.
+                  <button 
+                    onClick={handleReset}
+                    className="ml-2 text-primary hover:underline"
+                  >
+                    Reset filters
+                  </button>
+                </p>
+              </div>
+            )}
+
+            {/* Empty State - No hotels at all */}
+            {!isLoading && hotels.length === 0 && (
               <div className="grid grid-cols-1">
                 <EmptyState type="no-results" onReset={handleReset} />
               </div>

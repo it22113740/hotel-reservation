@@ -88,8 +88,9 @@ export async function updateHotelStatus(hotelId: string, status: 'pending' | 'ap
     hotel.status = status
     if (status === 'approved') {
       hotel.verified = true
-      hotel.publishStatus = 'draft' // Set initial publish status to draft
-      hotel.isPublished = false
+      // Auto-publish approved hotels so they show on the home page
+      hotel.publishStatus = 'published'
+      hotel.isPublished = true
     }
 
     await hotel.save()
@@ -109,13 +110,18 @@ export async function updateHotelStatus(hotelId: string, status: 'pending' | 'ap
       await sendHotelRejectionEmail({ to: hotel.contactEmail as string, hotelName: hotel.name, ownerName: hotel.ownerName as string, reason: rejectionReason })
     }
 
-    // Revalidate the registrations page - Reson for this is to show the updated status in the table
+    // Revalidate relevant paths to show updated status
     revalidatePath('/dashboard/admin/hotels/registrations')
-
+    if (status === 'approved') {
+      // Revalidate home page and hotels page so approved hotels show immediately
+      revalidatePath('/')
+      revalidatePath('/hotels')
+      revalidatePath('/dashboard/admin/hotels')
+    }
 
     return {
       success: true, message: status === 'approved'
-        ? 'Hotel approved and manager account created successfully'
+        ? 'Hotel approved, published, and manager account created successfully'
         : 'Hotel rejected and notification sent'
     }
   } catch(error) {
@@ -183,7 +189,34 @@ export async function updateHotelDetails(data: {
       throw new Error('Hotel not found')
     }
 
-    // Add to change request instead of updating directly
+    // Check if only amenities are being updated
+    const onlyAmenitiesUpdate = 
+      data.amenities !== undefined &&
+      data.category === undefined &&
+      data.coordinates === undefined &&
+      data.checkIn === undefined &&
+      data.checkOut === undefined &&
+      data.languages === undefined &&
+      data.policies === undefined &&
+      data.description === undefined &&
+      data.images === undefined
+
+    // If only amenities, update directly without admin approval
+    if (onlyAmenitiesUpdate) {
+      hotel.amenities = data.amenities || []
+      await hotel.save()
+
+      revalidatePath('/dashboard/manager/hotels')
+      revalidatePath('/dashboard/manager/hotels/edit')
+      revalidatePath('/dashboard/manager/hotels/amenities')
+
+      return {
+        success: true,
+        message: 'Amenities updated successfully'
+      }
+    }
+
+    // For other changes, add to change request (requires admin approval)
     const result = await addHotelChangesToRequest(data)
 
     if (!result.success) {
@@ -538,6 +571,71 @@ export async function approvePublish(hotelId: string) {
 }
 
 /**
+ * Admin: Auto-publish all approved hotels that aren't published
+ * Utility function to fix existing approved hotels
+ */
+export async function autoPublishApprovedHotels() {
+  try {
+    const { sessionClaims } = await auth()
+
+    const userRole = (sessionClaims?.unsafeMetadata as { role?: string })?.role
+    if (userRole !== 'admin') {
+      throw new Error('Unauthorized')
+    }
+
+    await dbConnect()
+
+    const mongoose = await import('mongoose')
+    const connection = mongoose.connection
+    
+    if (connection.readyState !== 1) {
+      throw new Error('Database connection not ready')
+    }
+    
+    const db = connection.db
+    if (!db) {
+      throw new Error('Database connection not available')
+    }
+    
+    const collection = db.collection('hotels')
+    
+    // Find all approved hotels that aren't published
+    const result = await collection.updateMany(
+      { 
+        status: 'approved',
+        $or: [
+          { isPublished: { $ne: true } },
+          { isPublished: { $exists: false } },
+          { isPublished: false }
+        ]
+      },
+      {
+        $set: {
+          isPublished: true,
+          publishStatus: 'published'
+        }
+      }
+    )
+    
+    revalidatePath('/')
+    revalidatePath('/hotels')
+    revalidatePath('/dashboard/admin/hotels')
+
+    return {
+      success: true,
+      message: `Auto-published ${result.modifiedCount} approved hotel(s)`,
+      count: result.modifiedCount
+    }
+  } catch (error) {
+    console.error('Error auto-publishing approved hotels:', error)
+    return {
+      success: false,
+      message: 'Failed to auto-publish approved hotels'
+    }
+  }
+}
+
+/**
  * Admin: Reject publish request
  */
 export async function rejectPublish(hotelId: string, reason: string) {
@@ -732,8 +830,42 @@ export async function getPublishedHotels(filters?: {
   try {
     await dbConnect()
 
+    // First, ensure all approved hotels are published (fix existing data)
+    try {
+      const mongoose = await import('mongoose')
+      const connection = mongoose.connection
+      
+      if (connection.readyState === 1) {
+        const db = connection.db
+        if (db) {
+          const collection = db.collection('hotels')
+          // Auto-publish all approved hotels that aren't published
+          await collection.updateMany(
+            { 
+              status: 'approved',
+              $or: [
+                { isPublished: { $ne: true } },
+                { isPublished: { $exists: false } },
+                { isPublished: false }
+              ]
+            },
+            {
+              $set: {
+                isPublished: true,
+                publishStatus: 'published'
+              }
+            }
+          )
+        }
+      }
+    } catch (autoPublishError) {
+      console.warn('Error auto-publishing approved hotels:', autoPublishError)
+      // Continue with query even if auto-publish fails
+    }
+
+    // Query for published and approved hotels
+    // First, let's just get all approved hotels and filter in memory if needed
     const query: any = {
-      isPublished: true,
       status: 'approved'
     }
 
@@ -767,14 +899,70 @@ export async function getPublishedHotels(filters?: {
       query.amenities = { $in: filters.amenities }
     }
 
-    const hotels = await Hotel.find(query)
+    // Get all approved hotels first
+    let hotels = await Hotel.find(query)
       .sort({ featured: -1, rating: -1, createdAt: -1 })
       .lean()
 
+    console.log(`[getPublishedHotels] Found ${hotels.length} approved hotels before filtering`)
+
+    // Filter to only include published hotels (or auto-publish them)
+    hotels = hotels.filter((hotel: any) => {
+      // If hotel is not published, auto-publish it
+      if (!hotel.isPublished || hotel.publishStatus !== 'published') {
+        // This will be handled by the auto-publish above, but we'll include it anyway
+        return true // Include all approved hotels, they'll be auto-published
+      }
+      return hotel.isPublished === true
+    })
+
+    // Ensure all hotels are marked as published
+    if (hotels.length > 0) {
+      try {
+        const mongoose = await import('mongoose')
+        const connection = mongoose.connection
+        
+        if (connection.readyState === 1) {
+          const db = connection.db
+          if (db) {
+            const collection = db.collection('hotels')
+            const hotelIds = hotels
+              .filter((h: any) => !h.isPublished || h.publishStatus !== 'published')
+              .map((h: any) => new mongoose.Types.ObjectId(h._id))
+            
+            if (hotelIds.length > 0) {
+              await collection.updateMany(
+                { _id: { $in: hotelIds } },
+                {
+                  $set: {
+                    isPublished: true,
+                    publishStatus: 'published'
+                  }
+                }
+              )
+              console.log(`[getPublishedHotels] Auto-published ${hotelIds.length} hotels`)
+            }
+          }
+        }
+      } catch (autoPublishError) {
+        console.warn('[getPublishedHotels] Error auto-publishing:', autoPublishError)
+      }
+    }
+
+    console.log(`[getPublishedHotels] Returning ${hotels.length} published hotels`)
+
     const hotelsData = JSON.parse(JSON.stringify(hotels))
     return hotelsData.map((hotel: any) => ensurePublishFields(hotel))
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching published hotels:', error)
+    
+    // If it's a connection error, return empty array instead of throwing
+    // This prevents the entire page from crashing
+    if (error?.code === 'ENOTFOUND' || error?.name === 'MongoServerSelectionError' || error?.message?.includes('ENOTFOUND')) {
+      console.warn('MongoDB connection failed, returning empty hotels array')
+      return []
+    }
+    
     throw new Error('Failed to fetch hotels')
   }
 }

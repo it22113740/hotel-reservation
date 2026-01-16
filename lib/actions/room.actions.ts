@@ -5,7 +5,6 @@ import Hotel from '@/databases/hotel.model'
 import { auth } from '@clerk/nextjs/server'
 import dbConnect from '../db'
 import { revalidatePath } from 'next/cache'
-import { addRoomChangesToRequest } from './change-request.actions'
 
 /**
  * Get all rooms for a hotel by hotelId (for admin)
@@ -101,8 +100,9 @@ export async function createRoom(data: {
       throw new Error('Missing required fields')
     }
 
-    // Add to change request instead of creating directly
-    const result = await addRoomChangesToRequest('create', null, {
+    // Create room directly (no admin approval needed)
+    const newRoom = await Room.create({
+      hotelId: hotel._id,
       name: data.name,
       description: data.description,
       image: data.image,
@@ -120,8 +120,11 @@ export async function createRoom(data: {
       maxNights: data.maxNights,
     })
 
-    if (!result.success) {
-      return result
+    // Update hotel base price (lowest room price)
+    const allRooms = await Room.find({ hotelId: hotel._id }).sort({ price: 1 })
+    if (allRooms.length > 0) {
+      hotel.price = allRooms[0].price
+      await hotel.save()
     }
 
     revalidatePath('/dashboard/manager/hotels/rooms')
@@ -129,7 +132,7 @@ export async function createRoom(data: {
 
     return {
       success: true,
-      message: 'Room creation request submitted. Waiting for admin approval.',
+      message: 'Room created successfully',
     }
   } catch (error: any) {
     console.error('Error creating room:', error)
@@ -180,11 +183,24 @@ export async function updateRoom(roomId: string, data: {
       throw new Error('Room not found')
     }
 
-    // Add to change request instead of updating directly
-    const result = await addRoomChangesToRequest('update', roomId, data)
+    // Update room directly (no admin approval needed)
+    Object.keys(data).forEach(key => {
+      const value = data[key as keyof typeof data]
+      if (value !== undefined) {
+        (room as any)[key] = value
+      }
+    })
 
-    if (!result.success) {
-      return result
+    await room.save()
+
+    // Update hotel base price (lowest room price)
+    const allRooms = await Room.find({ hotelId: hotel._id }).sort({ price: 1 })
+    if (allRooms.length > 0) {
+      hotel.price = allRooms[0].price
+      await hotel.save()
+    } else {
+      hotel.price = 0
+      await hotel.save()
     }
 
     revalidatePath('/dashboard/manager/hotels/rooms')
@@ -192,7 +208,7 @@ export async function updateRoom(roomId: string, data: {
 
     return {
       success: true,
-      message: 'Room update request submitted. Waiting for admin approval.'
+      message: 'Room updated successfully'
     }
   } catch (error: any) {
     console.error('Error updating room:', error)
@@ -227,11 +243,17 @@ export async function deleteRoom(roomId: string) {
       throw new Error('Room not found')
     }
 
-    // Add to change request instead of deleting directly
-    const result = await addRoomChangesToRequest('delete', roomId, null)
+    // Delete room directly (no admin approval needed)
+    await Room.deleteOne({ _id: roomId })
 
-    if (!result.success) {
-      return result
+    // Update hotel base price (lowest room price)
+    const allRooms = await Room.find({ hotelId: hotel._id }).sort({ price: 1 })
+    if (allRooms.length > 0) {
+      hotel.price = allRooms[0].price
+      await hotel.save()
+    } else {
+      hotel.price = 0
+      await hotel.save()
     }
 
     revalidatePath('/dashboard/manager/hotels/rooms')
@@ -239,7 +261,7 @@ export async function deleteRoom(roomId: string) {
 
     return {
       success: true,
-      message: 'Room deletion request submitted. Waiting for admin approval.'
+      message: 'Room deleted successfully'
     }
   } catch (error: any) {
     console.error('Error deleting room:', error)
