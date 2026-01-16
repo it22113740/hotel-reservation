@@ -1,4 +1,3 @@
-import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "../ui/button";
@@ -36,8 +35,8 @@ const HotelCard = ({
 
     return (
         <Link href={`/hotels/${id}`} className="block">
-            <Card className="w-full h-full border border-gray-200 shadow-sm rounded-xl hover:shadow-xl transition-all duration-300 hover:cursor-pointer hover:-translate-y-1 bg-white overflow-hidden group">
-                <CardHeader className="p-0 relative overflow-hidden">
+            <div className="w-full h-full border border-gray-200 shadow-sm rounded-xl hover:shadow-xl transition-all duration-300 hover:cursor-pointer hover:-translate-y-1 bg-white overflow-hidden group">
+                <div className="p-0 relative overflow-hidden">
                     <div className="relative w-full h-56">
                         <Image
                             src={image}
@@ -58,9 +57,9 @@ const HotelCard = ({
                             <span className="text-xs">/night</span>
                         </div>
                     </div>
-                </CardHeader>
+                </div>
 
-                <CardBody className="p-4 space-y-3">
+                <div className="p-4 space-y-3">
                     {/* Hotel Name */}
                     <div>
                         <h3 className="text-lg font-bold text-gray-900 line-clamp-1 group-hover:text-primary transition-colors">
@@ -90,25 +89,8 @@ const HotelCard = ({
                             </div>
                         ))}
                     </div>
-                </CardBody>
-
-                {/* <CardFooter className="p-4 pt-0 flex gap-2">
-                <Button 
-                    variant="outline" 
-                    className="flex-1"
-                    asChild
-                >
-                    <Link href={`/hotel/${id}`}>View Details</Link>
-                </Button>
-                <Button 
-                    variant="default" 
-                    className="flex-1"
-                    asChild
-                >
-                    <Link href={`/booking?hotel=${id}`}>Book Now</Link>
-                </Button>
-            </CardFooter> */}
-            </Card>
+                </div>
+            </div>
         </Link>
     )
 }

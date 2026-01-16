@@ -2,6 +2,8 @@ import { getManagerHotel } from '@/lib/actions/hotel.actions'
 import { getManagerBookings } from '@/lib/actions/booking.actions'
 import { getManagerRooms } from '@/lib/actions/room.actions'
 import Link from 'next/link'
+
+export const dynamic = 'force-dynamic'
 import {
   Hotel,
   Calendar,
