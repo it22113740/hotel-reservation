@@ -12,11 +12,11 @@ import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { useSignIn } from "@clerk/nextjs"
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors"
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 
-export default function LoginPage() {
+function LoginForm() {
   const { isLoaded, signIn, setActive } = useSignIn()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -206,5 +206,24 @@ export default function LoginPage() {
         </Field>
       </FieldGroup>
     </form>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <form className="flex flex-col gap-6">
+        <FieldGroup>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <h1 className="text-2xl font-bold">Login to your account</h1>
+            <p className="text-muted-foreground text-sm text-balance">
+              Loading...
+            </p>
+          </div>
+        </FieldGroup>
+      </form>
+    }>
+      <LoginForm />
+    </Suspense>
   )
 }

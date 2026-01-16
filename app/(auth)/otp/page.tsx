@@ -4,10 +4,11 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useSignIn } from '@clerk/nextjs'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
-import { useState, useEffect } from 'react'
+import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from "sonner"
-const OTPPage = () => {
+
+function OTPForm() {
   const { isLoaded, signIn, setActive } = useSignIn()
   const [code, setCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -91,6 +92,21 @@ const OTPPage = () => {
         </Field>
       </FieldGroup>
     </form>
+  )
+}
+
+const OTPPage = () => {
+  return (
+    <Suspense fallback={
+      <form className="flex flex-col">
+        <h1 className="text-2xl font-bold">Reset Password</h1>
+        <p className="text-muted-foreground text-sm text-balance">
+          Loading...
+        </p>
+      </form>
+    }>
+      <OTPForm />
+    </Suspense>
   )
 }
 

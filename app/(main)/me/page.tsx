@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { useSearchParams } from 'next/navigation'
 import { User, FileText, Settings } from 'lucide-react'
@@ -9,7 +9,7 @@ import UserBookingsList from '@/components/client/profile/UserBookingsList'
 
 type Tab = 'profile' | 'bookings'
 
-export default function MePage() {
+function MePageContent() {
   const { user, isLoaded } = useUser()
   const searchParams = useSearchParams()
   const tabParam = searchParams.get('tab') as Tab | null
@@ -160,5 +160,22 @@ export default function MePage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function MePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 pt-16 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
+            <p className="text-gray-600">Loading...</p>
+          </div>
+        </div>
+      </div>
+    }>
+      <MePageContent />
+    </Suspense>
   )
 }
